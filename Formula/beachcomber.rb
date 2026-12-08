@@ -1,15 +1,15 @@
 class Beachcomber < Formula
   desc "Daemon that caches shell environment state for instant prompt rendering"
   homepage "https://github.com/NavistAu/beachcomber"
-  version "0.12.0"
+  version "0.12.1"
   license "MIT"
 
   if Hardware::CPU.arm?
-    url "https://github.com/NavistAu/beachcomber/releases/download/v0.12.0/beachcomber-v0.12.0-aarch64-apple-darwin.tar.gz"
-    sha256 "b4b1f37bac0c54eac8ba2f0210872456349fbb7164ddbe7d30a0095445097442"
+    url "https://github.com/NavistAu/beachcomber/releases/download/v0.12.1/beachcomber-v0.12.1-aarch64-apple-darwin.tar.gz"
+    sha256 "7cea9987d3877006a90031131ccffbece8c3a9572e5e8af9b5bb62369c4bbc30"
   else
-    url "https://github.com/NavistAu/beachcomber/releases/download/v0.12.0/beachcomber-v0.12.0-x86_64-apple-darwin.tar.gz"
-    sha256 "7f0e4e564a1a0e1810c44f703994dc8fb6e9e2e7064cad4aa96aa46b79570983"
+    url "https://github.com/NavistAu/beachcomber/releases/download/v0.12.1/beachcomber-v0.12.1-x86_64-apple-darwin.tar.gz"
+    sha256 "55b68e3e570106dae3c1fcb653a84e09eeee1220587932edb2c0877f5a04b309"
   end
 
   def install

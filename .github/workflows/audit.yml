@@ -1,0 +1,29 @@
+name: Audit
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  workflow-pins:
+    name: Verify workflow action pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check all external actions are pinned to 40-char SHAs
+        run: |
+          if grep -rnE '^\s*-?\s*uses:\s*[^./]' .github/workflows/ | grep -vE '@[0-9a-f]{40}(\s|#|$)'; then
+            echo "Unpinned action reference found above."
+            exit 1
+          fi

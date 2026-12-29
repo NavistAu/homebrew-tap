@@ -1,0 +1,50 @@
+name: Sync Formulas
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      formula:
+        description: "Optional single formula name to sync (empty = all)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-formulas
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Pull latest GitHub Releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Sync formulas from public releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_FORMULA: ${{ inputs.formula }}
+        run: |
+          if [ -n "$TARGET_FORMULA" ]; then
+            python3 scripts/sync-formulas.py --formula "$TARGET_FORMULA"
+          else
+            python3 scripts/sync-formulas.py
+          fi
+      - name: Commit and push updated formulas
+        run: |
+          if [ -z "$(git status --porcelain Formula/)" ]; then
+            echo "No formula updates."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Formula/
+          CHANGED=$(git diff --cached --name-only Formula/ | sed 's|^Formula/||; s|\.rb$||' | paste -sd ', ' -)
+          git commit -m "chore(tap): sync ${CHANGED}"
+          git push
